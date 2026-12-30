@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>Demo mailbox</title>
+    <style>
+      body { font: 16px/1.6 system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; color: #1e293b }
+      li { margin: 1rem 0 }
+    </style>
+  </head>
+  <body>
+    <h1>Demo mailbox</h1>
+    <p>This demo sends no email. What it would have sent is listed here, newest first. Only this browser can see it.</p>
+    <ul id="mails"><li>Nothing yet.</li></ul>
+    <script>
+      const open = indexedDB.open('brain-scholars', 1)
+      open.onupgradeneeded = () => open.result.createObjectStore('kept')
+      open.onsuccess = () => {
+        const get = open.result.transaction('kept').objectStore('kept').get('state')
+        get.onsuccess = () => {
+          const mails = get.result ? JSON.parse(get.result.data).mails : []
+          if (!mails.length) return
+          document.getElementById('mails').replaceChildren(...mails.map((mail) => {
+            const item = document.createElement('li'), title = document.createElement('strong'), link = document.createElement('a')
+            title.textContent = mail.subject
+            link.textContent = 'Open the link'
+            // only a page of this website
+            if (new URL(mail.link, location.href).origin === location.origin) link.href = mail.link
+            item.append(title, ` to ${mail.to} `, link)
+            return item
+          }))
+        }
+      }
+    </script>
+  </body>
+</html>
